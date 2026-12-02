@@ -12,14 +12,25 @@
         }
         header {
             background-color: #1e293b; color: white; padding: 12px 20px;
-            display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); z-index: 10;
+            display: flex; justify-content: space-between; align-items: center; gap: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1); z-index: 10;
         }
         header h1 { font-size: 1.25rem; font-weight: 600; }
+        .header-actions { display: flex; gap: 10px; align-items: center; flex-shrink: 0; }
         .print-btn {
             background-color: #3b82f6; color: white; border: none; padding: 8px 16px;
             font-size: 0.9rem; font-weight: 500; border-radius: 6px; cursor: pointer;
+            font-family: inherit;
         }
         .print-btn:hover { background-color: #2563eb; }
+        .print-btn.secondary { background-color: #475569; }
+        .print-btn.secondary:hover { background-color: #334155; }
+        .print-btn.secondary.active { background-color: #16a34a; }
+        .print-btn.secondary.active:hover { background-color: #15803d; }
+        .notice {
+            background: #fef3c7; border-bottom: 1px solid #fcd34d; color: #92400e;
+            padding: 9px 20px; font-size: 0.85rem; line-height: 1.4;
+        }
         .main-container { display: flex; flex: 1; overflow: hidden; }
         .sidebar {
             width: 280px; background-color: white; border-right: 1px solid #e2e8f0;
@@ -34,18 +45,74 @@
             background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 12px 14px;
             text-align: left; font-size: 0.95rem; font-weight: 500; color: #1e293b;
             border-radius: 6px; cursor: pointer; transition: all 0.2s ease;
+            font-family: inherit;
         }
         .brand-btn:hover { background-color: #f1f5f9; border-color: #cbd5e1; }
         .brand-btn.active { background-color: #eff6ff; border-color: #3b82f6; color: #1d4ed8; font-weight: 600; }
+        .sidebar-note {
+            display: none; margin-top: 16px; padding-top: 14px; border-top: 1px solid #e2e8f0;
+            font-size: 0.78rem; line-height: 1.5; color: #94a3b8;
+        }
+        body.editing .sidebar-note { display: block; }
         .viewer-container {
             flex: 1; background-color: #e2e8f0; display: flex; flex-direction: column;
             align-items: center; overflow-y: auto; padding: 20px; gap: 20px;
         }
-        .image-wrapper {
-            background: white; padding: 10px; border-radius: 8px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); max-width: 100%; display: flex; justify-content: center;
+        .editor-bar {
+            width: 100%; max-width: 1000px; background: white; border: 1px solid #e2e8f0;
+            border-radius: 8px; padding: 12px 14px; display: flex; flex-wrap: wrap;
+            gap: 12px; align-items: flex-end; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
         }
+        .editor-label {
+            display: flex; flex-direction: column; gap: 5px; flex: 1 1 240px; min-width: 180px;
+            font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em;
+            color: #64748b; font-weight: 700;
+        }
+        .brand-name-input {
+            font-family: inherit; font-size: 0.95rem; font-weight: 500; color: #1e293b;
+            padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; width: 100%;
+        }
+        .brand-name-input:focus { outline: 2px solid #3b82f6; outline-offset: 1px; border-color: #3b82f6; }
+        .add-btn, .reset-btn {
+            font-family: inherit; border-radius: 6px; padding: 9px 14px; font-size: 0.85rem;
+            font-weight: 600; cursor: pointer; border: 1px solid transparent;
+        }
+        .add-btn { background: #3b82f6; color: white; }
+        .add-btn:hover { background: #2563eb; }
+        .reset-btn { background: white; border-color: #e2e8f0; color: #475569; }
+        .reset-btn:hover { background: #f1f5f9; border-color: #cbd5e1; }
+        .page-group {
+            background: white; padding: 10px; border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); width: 100%;
+            max-width: 1000px; display: flex; flex-direction: column; gap: 10px;
+        }
+        .page-content { display: flex; flex-direction: column; align-items: center; gap: 8px; }
         .rebate-page-img { max-width: 100%; height: auto; display: block; }
+        .pdf-sheet { max-width: 100%; display: flex; justify-content: center; }
+        .pdf-embed { width: 100%; height: 78vh; border: 0; display: block; background: white; }
+        .page-toolbar {
+            display: flex; justify-content: space-between; align-items: center; gap: 12px;
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 7px 9px;
+        }
+        .page-name {
+            font-size: 0.78rem; color: #64748b; font-weight: 600;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 45%;
+        }
+        .page-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+        .page-actions button {
+            font-family: inherit; font-size: 0.78rem; font-weight: 600; padding: 5px 9px;
+            border-radius: 5px; border: 1px solid #cbd5e1; background: white; color: #1e293b;
+            cursor: pointer;
+        }
+        .page-actions button:hover:not(:disabled) { background: #eff6ff; border-color: #3b82f6; color: #1d4ed8; }
+        .page-actions button:disabled { opacity: 0.4; cursor: default; }
+        .page-actions button.danger { color: #b91c1c; border-color: #fecaca; }
+        .page-actions button.danger:hover { background: #fef2f2; border-color: #ef4444; color: #b91c1c; }
+        .empty-state, .missing-file {
+            background: white; padding: 28px; border-radius: 8px; color: #64748b;
+            font-size: 0.95rem; text-align: center; max-width: 520px; width: 100%; line-height: 1.5;
+        }
+        .missing-file { max-width: 100%; background: #fef2f2; color: #991b1b; padding: 20px; }
 
         /* Print formatting to hide UI and force page breaks between stacked images */
         @media print {
@@ -56,7 +123,7 @@
                 background: white;
                 height: auto;
             }
-            .sidebar, header {
+            .sidebar, header, .notice {
                 display: none !important;
             }
             .main-container {
@@ -69,14 +136,24 @@
                 overflow: visible;
                 display: block;
             }
-            .image-wrapper {
+            .editor-bar, .page-toolbar {
+                display: none !important;
+            }
+            .page-group, .pdf-sheet {
                 box-shadow: none;
                 padding: 0;
                 margin: 0;
+                border-radius: 0;
+                max-width: none;
+                display: block;
                 page-break-after: always;
                 break-after: page;
-                display: block;
             }
+            .page-group:last-child, .pdf-sheet:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+            .page-content { display: block; }
             .rebate-page-img {
                 width: 100%;
                 max-height: 100vh;
@@ -89,69 +166,579 @@
 
     <header>
         <h1>Appliance Rebate Portal</h1>
-        <button class="print-btn" onclick="window.print()">Print Current View</button>
+        <div class="header-actions">
+            <button class="print-btn secondary" id="edit-toggle" type="button">Edit Pages</button>
+            <button class="print-btn" onclick="window.print()" type="button">Print Current View</button>
+        </div>
     </header>
+
+    <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
 
     <div class="main-container">
         <div class="sidebar">
             <div class="sidebar-title">Select Brand</div>
             <div class="brand-list" id="brand-list"></div>
+            <div class="sidebar-note">
+                Changes save automatically in this browser. Added files are stored on this device only.
+            </div>
         </div>
         <div class="viewer-container" id="image-viewer-content"></div>
     </div>
 
+    <input type="file" id="file-picker" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" multiple hidden>
+    <input type="file" id="replace-picker" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" hidden>
+
+    <script src="vendor/pdf.min.js"></script>
     <script>
-        const brands = [
-            { name: "LG / LG Studio / LG Signature", files: ["page-3.png", "page-2.png"] },
-            { name: "Samsung", files: ["page-4.png", "page-2.png"] },
-            { name: "Midea", files: ["page-5.png", "page-2.png"] },
-            { name: "Frigidaire / Professional / Gallery", files: ["page-6.png", "page-2.png"] },
-            { name: "Electrolux (Stackable)", files: ["page-7.png", "page-8.png", "page-2.png"] },
-            { name: "GE Appliances", files: ["page-9.png"] },
-            { name: "GE Commercial Laundry", files: ["page-10.png", "page-9.png"] },
-            { name: "GE Profile", files: ["page-11.png", "page-9.png"] },
-            { name: "Café", files: ["page-12.png", "page-9.png"] },
-            { name: "KitchenAid (Stackable)", files: ["page-13.png", "page-14.png"] },
-            { name: "Whirlpool & Maytag", files: ["page-15.png"] }
-        ];
+        (function () {
+            'use strict';
 
-        function init() {
-            const listContainer = document.getElementById('brand-list');
-            if (!listContainer) return;
-            
-            brands.forEach((brand, index) => {
-                const btn = document.createElement('button');
-                btn.className = 'brand-btn' + (index === 0 ? ' active' : '');
-                btn.innerText = brand.name;
-                btn.onclick = () => selectBrand(brand.files, btn);
-                listContainer.appendChild(btn);
-            });
+            const DB_NAME = 'appliance-rebate-portal';
+            const DB_VERSION = 1;
+            const META_STORE = 'meta';
+            const FILE_STORE = 'files';
+            const BRANDS_KEY = 'brands';
 
-            if (brands.length > 0) loadImages(brands[0].files);
-        }
+            const pageUrls = new Map();
+            const memoryFiles = new Map();
 
-        function loadImages(filesArray) {
-            const container = document.getElementById('image-viewer-content');
-            container.innerHTML = '';
-            filesArray.forEach(file => {
-                const wrapper = document.createElement('div');
-                wrapper.className = 'image-wrapper';
-                const img = document.createElement('img');
-                img.src = file;
-                img.className = 'rebate-page-img';
-                wrapper.appendChild(img);
-                container.appendChild(wrapper);
-            });
-        }
+            let dbPromise = null;
+            let persistenceAvailable = true;
+            let brands = [];
+            let activeBrandId = null;
+            let isEditing = false;
+            let pendingAddBrandId = null;
+            let pendingReplace = null;
+            let renderToken = 0;
 
-        function selectBrand(filesArray, clickedBtn) {
-            loadImages(filesArray);
-            document.querySelectorAll('.brand-btn').forEach(b => b.classList.remove('active'));
-            clickedBtn.classList.add('active');
-        }
+            function createId() {
+                if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+                    return window.crypto.randomUUID();
+                }
+                return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+            }
 
-        window.onload = init;
+            function createDefaultBrands() {
+                const makeBrand = (name, files) => ({
+                    id: createId(),
+                    name: name,
+                    pages: files.map(file => ({
+                        id: createId(),
+                        name: file,
+                        kind: 'image',
+                        path: file
+                    }))
+                });
+
+                return [
+                    makeBrand('LG / LG Studio / LG Signature', ['page-3.png', 'page-2.png']),
+                    makeBrand('Samsung', ['page-4.png', 'page-2.png']),
+                    makeBrand('Midea', ['page-5.png', 'page-2.png']),
+                    makeBrand('Frigidaire / Professional / Gallery', ['page-6.png', 'page-2.png']),
+                    makeBrand('Electrolux (Stackable)', ['page-7.png', 'page-8.png', 'page-2.png']),
+                    makeBrand('GE Appliances', ['page-9.png']),
+                    makeBrand('GE Commercial Laundry', ['page-10.png', 'page-9.png']),
+                    makeBrand('GE Profile', ['page-11.png', 'page-9.png']),
+                    makeBrand('Café', ['page-12.png', 'page-9.png']),
+                    makeBrand('KitchenAid (Stackable)', ['page-13.png', 'page-14.png']),
+                    makeBrand('Whirlpool & Maytag', ['page-15.png'])
+                ];
+            }
+
+            /* ---------- Local storage (IndexedDB) ---------- */
+
+            function openDatabase() {
+                if (!('indexedDB' in window)) {
+                    return Promise.reject(new Error('IndexedDB is not available.'));
+                }
+                if (!dbPromise) {
+                    dbPromise = new Promise((resolve, reject) => {
+                        const request = indexedDB.open(DB_NAME, DB_VERSION);
+                        request.onupgradeneeded = () => {
+                            const db = request.result;
+                            if (!db.objectStoreNames.contains(META_STORE)) db.createObjectStore(META_STORE);
+                            if (!db.objectStoreNames.contains(FILE_STORE)) db.createObjectStore(FILE_STORE);
+                        };
+                        request.onsuccess = () => resolve(request.result);
+                        request.onerror = () => reject(request.error || new Error('Could not open local storage.'));
+                        request.onblocked = () => reject(new Error('Local storage is blocked by another tab.'));
+                    });
+                }
+                return dbPromise;
+            }
+
+            function idbRequest(store, mode, action) {
+                return openDatabase().then(db => new Promise((resolve, reject) => {
+                    let request;
+                    try {
+                        request = action(db.transaction(store, mode).objectStore(store));
+                    } catch (err) {
+                        reject(err);
+                        return;
+                    }
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => reject(request.error);
+                }));
+            }
+
+            function showNotice(message) {
+                const notice = document.getElementById('notice');
+                if (!notice || !notice.hidden) return;
+                notice.textContent = message;
+                notice.hidden = false;
+            }
+
+            function markPersistenceUnavailable() {
+                if (!persistenceAvailable) return;
+                persistenceAvailable = false;
+                showNotice('This browser is not allowing the portal to save files locally, so your changes will disappear when you reload. Open the portal in a normal browser window to keep them.');
+            }
+
+            async function loadBrands() {
+                try {
+                    const saved = await idbRequest(META_STORE, 'readonly', store => store.get(BRANDS_KEY));
+                    const valid = Array.isArray(saved) && saved.length && saved.every(brand =>
+                        brand && brand.id && typeof brand.name === 'string' && Array.isArray(brand.pages)
+                    );
+                    if (valid) return saved;
+                } catch (err) {
+                    console.warn('Could not load saved pages.', err);
+                    markPersistenceUnavailable();
+                }
+                return createDefaultBrands();
+            }
+
+            async function persistBrands() {
+                if (!persistenceAvailable) return;
+                try {
+                    await idbRequest(META_STORE, 'readwrite', store => store.put(brands, BRANDS_KEY));
+                } catch (err) {
+                    console.warn('Could not save page changes.', err);
+                    markPersistenceUnavailable();
+                }
+            }
+
+            async function storeFile(id, file) {
+                memoryFiles.set(id, file);
+                if (!persistenceAvailable) return;
+                try {
+                    await idbRequest(FILE_STORE, 'readwrite', store => store.put(file, id));
+                } catch (err) {
+                    console.warn('Could not save file locally.', err);
+                    markPersistenceUnavailable();
+                }
+            }
+
+            async function getStoredFile(id) {
+                if (memoryFiles.has(id)) return memoryFiles.get(id);
+                if (!persistenceAvailable) return null;
+                try {
+                    const file = await idbRequest(FILE_STORE, 'readonly', store => store.get(id));
+                    if (file) memoryFiles.set(id, file);
+                    return file || null;
+                } catch (err) {
+                    console.warn('Could not read a saved file.', err);
+                    return null;
+                }
+            }
+
+            async function deleteStoredFile(id) {
+                memoryFiles.delete(id);
+                if (!persistenceAvailable) return;
+                try {
+                    await idbRequest(FILE_STORE, 'readwrite', store => store.delete(id));
+                } catch (err) {
+                    console.warn('Could not remove a saved file.', err);
+                }
+            }
+
+            async function clearStoredData() {
+                pageUrls.forEach(url => URL.revokeObjectURL(url));
+                pageUrls.clear();
+                memoryFiles.clear();
+                if (!persistenceAvailable) return;
+                try {
+                    const db = await openDatabase();
+                    await new Promise((resolve, reject) => {
+                        const transaction = db.transaction([META_STORE, FILE_STORE], 'readwrite');
+                        transaction.objectStore(META_STORE).clear();
+                        transaction.objectStore(FILE_STORE).clear();
+                        transaction.oncomplete = () => resolve();
+                        transaction.onerror = () => reject(transaction.error);
+                        transaction.onabort = () => reject(transaction.error);
+                    });
+                } catch (err) {
+                    console.warn('Could not clear saved data.', err);
+                }
+            }
+
+            /* ---------- Pages ---------- */
+
+            function isPdfFile(file) {
+                return file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+            }
+
+            function isSupportedFile(file) {
+                return isPdfFile(file) ||
+                    file.type === 'image/png' || file.type === 'image/jpeg' ||
+                    /\.(png|jpe?g)$/i.test(file.name || '');
+            }
+
+            function releasePageUrl(pageId) {
+                const url = pageUrls.get(pageId);
+                if (url) {
+                    URL.revokeObjectURL(url);
+                    pageUrls.delete(pageId);
+                }
+            }
+
+            async function resolvePageUrl(page) {
+                if (page.path) return page.path;
+                if (pageUrls.has(page.id)) return pageUrls.get(page.id);
+                const file = await getStoredFile(page.id);
+                if (!file) return null;
+                const url = URL.createObjectURL(file);
+                pageUrls.set(page.id, url);
+                return url;
+            }
+
+            /* ---------- Rendering ---------- */
+
+            function updateEditUi() {
+                document.body.classList.toggle('editing', isEditing);
+                const button = document.getElementById('edit-toggle');
+                button.textContent = isEditing ? 'Done Editing' : 'Edit Pages';
+                button.classList.toggle('active', isEditing);
+            }
+
+            function renderSidebar() {
+                const list = document.getElementById('brand-list');
+                list.innerHTML = '';
+                brands.forEach(brand => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'brand-btn' + (brand.id === activeBrandId ? ' active' : '');
+                    button.textContent = brand.name;
+                    button.addEventListener('click', () => {
+                        activeBrandId = brand.id;
+                        render();
+                    });
+                    list.appendChild(button);
+                });
+            }
+
+            function buildEditorBar(brand) {
+                const bar = document.createElement('div');
+                bar.className = 'editor-bar';
+
+                const label = document.createElement('label');
+                label.className = 'editor-label';
+                label.textContent = 'Brand name';
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'brand-name-input';
+                input.value = brand.name;
+                input.maxLength = 80;
+                input.addEventListener('change', async () => {
+                    const value = input.value.trim();
+                    if (!value) {
+                        input.value = brand.name;
+                        return;
+                    }
+                    if (value === brand.name) return;
+                    brand.name = value;
+                    await persistBrands();
+                    renderSidebar();
+                });
+                input.addEventListener('keydown', event => {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        input.blur();
+                    }
+                });
+                label.appendChild(input);
+
+                const addButton = document.createElement('button');
+                addButton.type = 'button';
+                addButton.className = 'add-btn';
+                addButton.textContent = '+ Add PNG / PDF';
+                addButton.addEventListener('click', () => {
+                    pendingAddBrandId = brand.id;
+                    const picker = document.getElementById('file-picker');
+                    picker.value = '';
+                    picker.click();
+                });
+
+                const resetButton = document.createElement('button');
+                resetButton.type = 'button';
+                resetButton.className = 'reset-btn';
+                resetButton.textContent = 'Reset to defaults';
+                resetButton.addEventListener('click', resetToDefaults);
+
+                bar.append(label, addButton, resetButton);
+                return bar;
+            }
+
+            function buildPageToolbar(brand, page, index) {
+                const toolbar = document.createElement('div');
+                toolbar.className = 'page-toolbar';
+
+                const name = document.createElement('span');
+                name.className = 'page-name';
+                name.textContent = page.name || (page.kind === 'pdf' ? 'PDF' : 'Image');
+                name.title = name.textContent;
+
+                const actions = document.createElement('div');
+                actions.className = 'page-actions';
+
+                const makeButton = (label, title, onClick, options) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.textContent = label;
+                    button.title = title;
+                    if (options && options.disabled) button.disabled = true;
+                    if (options && options.danger) button.className = 'danger';
+                    button.addEventListener('click', onClick);
+                    actions.appendChild(button);
+                };
+
+                makeButton('↑', 'Move page up', () => movePage(brand, index, -1), { disabled: index === 0 });
+                makeButton('↓', 'Move page down', () => movePage(brand, index, 1), { disabled: index === brand.pages.length - 1 });
+                makeButton('Replace', 'Replace this file', () => {
+                    pendingReplace = { brandId: brand.id, pageId: page.id };
+                    const picker = document.getElementById('replace-picker');
+                    picker.value = '';
+                    picker.click();
+                });
+                makeButton('Remove', 'Remove this page', () => removePage(brand, page), { danger: true });
+
+                toolbar.append(name, actions);
+                return toolbar;
+            }
+
+            async function renderPdfPages(container, url, pageName) {
+                if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+                    try {
+                        const pdf = await window.pdfjsLib.getDocument({ url: url }).promise;
+                        for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+                            const pdfPage = await pdf.getPage(pageNumber);
+                            const viewport = pdfPage.getViewport({ scale: 2 });
+                            const sheet = document.createElement('div');
+                            sheet.className = 'pdf-sheet';
+                            const canvas = document.createElement('canvas');
+                            canvas.width = Math.round(viewport.width);
+                            canvas.height = Math.round(viewport.height);
+                            canvas.className = 'rebate-page-img';
+                            canvas.setAttribute('role', 'img');
+                            canvas.setAttribute('aria-label', (pageName || 'PDF document') + ' — page ' + pageNumber);
+                            sheet.appendChild(canvas);
+                            container.appendChild(sheet);
+                            await pdfPage.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;
+                        }
+                        return;
+                    } catch (err) {
+                        console.warn('Could not render the PDF with pdf.js; using the built-in PDF viewer instead.', err);
+                        container.innerHTML = '';
+                    }
+                }
+                const iframe = document.createElement('iframe');
+                iframe.className = 'pdf-embed';
+                iframe.src = url;
+                iframe.title = pageName || 'PDF document';
+                container.appendChild(iframe);
+            }
+
+            async function buildPageGroup(brand, page, index) {
+                const group = document.createElement('div');
+                group.className = 'page-group';
+
+                if (isEditing) group.appendChild(buildPageToolbar(brand, page, index));
+
+                const content = document.createElement('div');
+                content.className = 'page-content';
+                group.appendChild(content);
+
+                const url = await resolvePageUrl(page);
+                if (!url) {
+                    const missing = document.createElement('p');
+                    missing.className = 'missing-file';
+                    missing.textContent = 'This file could not be found in this browser. Add it again to restore the page.';
+                    content.appendChild(missing);
+                    return group;
+                }
+
+                if (page.kind === 'pdf') {
+                    await renderPdfPages(content, url, page.name);
+                } else {
+                    const image = document.createElement('img');
+                    image.className = 'rebate-page-img';
+                    image.src = url;
+                    image.alt = page.name || 'Rebate page';
+                    content.appendChild(image);
+                }
+
+                return group;
+            }
+
+            async function render() {
+                const token = ++renderToken;
+                renderSidebar();
+
+                const container = document.getElementById('image-viewer-content');
+                container.innerHTML = '';
+
+                const brand = brands.find(item => item.id === activeBrandId) || brands[0] || null;
+                if (!brand) {
+                    const empty = document.createElement('p');
+                    empty.className = 'empty-state';
+                    empty.textContent = 'No brands are available.';
+                    container.appendChild(empty);
+                    return;
+                }
+                activeBrandId = brand.id;
+
+                if (isEditing) container.appendChild(buildEditorBar(brand));
+
+                if (brand.pages.length === 0) {
+                    const empty = document.createElement('p');
+                    empty.className = 'empty-state';
+                    empty.textContent = isEditing
+                        ? 'No pages for this brand yet. Use “+ Add PNG / PDF” above to add one.'
+                        : 'No pages have been added for this brand yet.';
+                    container.appendChild(empty);
+                    return;
+                }
+
+                for (let index = 0; index < brand.pages.length; index++) {
+                    const group = await buildPageGroup(brand, brand.pages[index], index);
+                    if (token !== renderToken) return;
+                    container.appendChild(group);
+                }
+            }
+
+            /* ---------- Editing actions ---------- */
+
+            async function handleAddFiles(event) {
+                const input = event.currentTarget;
+                const files = Array.from(input.files || []);
+                input.value = '';
+                if (!files.length) return;
+
+                const brand = brands.find(item => item.id === (pendingAddBrandId || activeBrandId));
+                pendingAddBrandId = null;
+                if (!brand) return;
+
+                const skipped = [];
+                for (const file of files) {
+                    if (!isSupportedFile(file)) {
+                        skipped.push(file.name);
+                        continue;
+                    }
+                    const id = createId();
+                    await storeFile(id, file);
+                    brand.pages.push({
+                        id: id,
+                        name: file.name,
+                        kind: isPdfFile(file) ? 'pdf' : 'image'
+                    });
+                }
+
+                await persistBrands();
+                if (skipped.length) {
+                    console.warn('Skipped unsupported files:', skipped);
+                    showNotice('These files were skipped because they are not PNG, JPEG, or PDF: ' + skipped.join(', '));
+                }
+                await render();
+            }
+
+            async function handleReplaceFile(event) {
+                const input = event.currentTarget;
+                const file = input.files && input.files[0];
+                input.value = '';
+                const target = pendingReplace;
+                pendingReplace = null;
+                if (!file || !target) return;
+
+                if (!isSupportedFile(file)) {
+                    showNotice('Only PNG, JPEG, and PDF files can be added.');
+                    return;
+                }
+
+                const brand = brands.find(item => item.id === target.brandId);
+                const page = brand && brand.pages.find(item => item.id === target.pageId);
+                if (!brand || !page) return;
+
+                releasePageUrl(page.id);
+                await deleteStoredFile(page.id);
+                await storeFile(page.id, file);
+
+                page.name = file.name;
+                page.kind = isPdfFile(file) ? 'pdf' : 'image';
+                delete page.path;
+
+                await persistBrands();
+                await render();
+            }
+
+            async function removePage(brand, page) {
+                const label = page.name || 'this page';
+                if (!window.confirm('Remove "' + label + '" from "' + brand.name + '"?')) return;
+
+                brand.pages = brand.pages.filter(item => item.id !== page.id);
+                releasePageUrl(page.id);
+                if (!page.path) await deleteStoredFile(page.id);
+
+                await persistBrands();
+                await render();
+            }
+
+            async function movePage(brand, index, offset) {
+                const target = index + offset;
+                if (target < 0 || target >= brand.pages.length) return;
+                const page = brand.pages.splice(index, 1)[0];
+                brand.pages.splice(target, 0, page);
+                await persistBrands();
+                await render();
+            }
+
+            async function resetToDefaults() {
+                if (!window.confirm('Restore the original brands and pages? Pages you added or replaced will be removed.')) return;
+
+                await clearStoredData();
+                brands = createDefaultBrands();
+                activeBrandId = brands[0].id;
+                isEditing = false;
+                updateEditUi();
+                await persistBrands();
+                await render();
+            }
+
+            /* ---------- Startup ---------- */
+
+            function bindControls() {
+                document.getElementById('edit-toggle').addEventListener('click', () => {
+                    isEditing = !isEditing;
+                    updateEditUi();
+                    render();
+                });
+                document.getElementById('file-picker').addEventListener('change', handleAddFiles);
+                document.getElementById('replace-picker').addEventListener('change', handleReplaceFile);
+            }
+
+            async function init() {
+                if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+                    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
+                }
+
+                bindControls();
+                brands = await loadBrands();
+                activeBrandId = brands[0] ? brands[0].id : null;
+                updateEditUi();
+                await render();
+            }
+
+            document.addEventListener('DOMContentLoaded', init);
+        })();
     </script>
 </body>
-  </html>
-  
+</html>
