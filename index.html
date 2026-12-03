@@ -179,7 +179,7 @@
             <div class="sidebar-title">Select Brand</div>
             <div class="brand-list" id="brand-list"></div>
             <div class="sidebar-note">
-                Changes save automatically in this browser. Added files are stored on this device only.
+                Changes save to the portal, so pages you add, replace or reorder appear on every device that opens this link.
             </div>
         </div>
         <div class="viewer-container" id="image-viewer-content"></div>
@@ -198,12 +198,15 @@
             const META_STORE = 'meta';
             const FILE_STORE = 'files';
             const BRANDS_KEY = 'brands';
+            const SERVER_STATE_URL = '/api/state';
+            const SERVER_FILE_URL = '/api/files';
 
             const pageUrls = new Map();
             const memoryFiles = new Map();
 
             let dbPromise = null;
             let persistenceAvailable = true;
+            let serverAvailable = false;
             let brands = [];
             let activeBrandId = null;
             let isEditing = false;
@@ -294,13 +297,53 @@
                 showNotice('This browser is not allowing the portal to save files locally, so your changes will disappear when you reload. Open the portal in a normal browser window to keep them.');
             }
 
-            async function loadBrands() {
+            function isValidBrandList(list) {
+                return Array.isArray(list) && list.length > 0 && list.every(brand =>
+                    brand && brand.id && typeof brand.name === 'string' && Array.isArray(brand.pages)
+                );
+            }
+
+            /* ---------- Portal server (shared across devices) ---------- */
+
+            async function fetchServerBrands() {
+                try {
+                    const response = await fetch(SERVER_STATE_URL, {
+                        headers: { accept: 'application/json' },
+                        cache: 'no-store'
+                    });
+                    if (!response.ok) throw new Error('Server responded ' + response.status);
+                    const data = await response.json();
+                    serverAvailable = true;
+                    return isValidBrandList(data && data.brands) ? data.brands : [];
+                } catch (err) {
+                    console.warn('Could not reach the portal server; changes will stay on this device.', err);
+                    return null;
+                }
+            }
+
+            async function uploadFile(file) {
+                const response = await fetch(SERVER_FILE_URL + '?name=' + encodeURIComponent(file.name || 'page'), {
+                    method: 'POST',
+                    headers: { 'content-type': file.type || 'application/octet-stream' },
+                    body: file
+                });
+                if (!response.ok) throw new Error('Upload failed with status ' + response.status);
+                return response.json();
+            }
+
+            async function deleteServerFile(fileId) {
+                if (!fileId) return;
+                try {
+                    await fetch(SERVER_FILE_URL + '/' + encodeURIComponent(fileId), { method: 'DELETE' });
+                } catch (err) {
+                    console.warn('Could not delete a replaced file from the portal.', err);
+                }
+            }
+
+            async function loadLocalBrands() {
                 try {
                     const saved = await idbRequest(META_STORE, 'readonly', store => store.get(BRANDS_KEY));
-                    const valid = Array.isArray(saved) && saved.length && saved.every(brand =>
-                        brand && brand.id && typeof brand.name === 'string' && Array.isArray(brand.pages)
-                    );
-                    if (valid) return saved;
+                    if (isValidBrandList(saved)) return saved;
                 } catch (err) {
                     console.warn('Could not load saved pages.', err);
                     markPersistenceUnavailable();
@@ -308,13 +351,45 @@
                 return createDefaultBrands();
             }
 
-            async function persistBrands() {
-                if (!persistenceAvailable) return;
+            async function loadBrands() {
+                const shared = await fetchServerBrands();
+                if (shared === null) {
+                    showNotice('The portal server could not be reached, so changes will only be saved in this browser.');
+                    return loadLocalBrands();
+                }
+                if (shared.length) return shared;
+                const defaults = createDefaultBrands();
+                await persistBrands(defaults);
+                return defaults;
+            }
+
+            async function persistBrands(nextBrands) {
+                const next = nextBrands || brands;
+
+                if (serverAvailable) {
+                    try {
+                        const response = await fetch(SERVER_STATE_URL, {
+                            method: 'PUT',
+                            headers: { 'content-type': 'application/json' },
+                            body: JSON.stringify({ brands: next })
+                        });
+                        if (!response.ok) throw new Error('Server responded ' + response.status);
+                        return true;
+                    } catch (err) {
+                        console.warn('Could not save page changes to the portal.', err);
+                        showNotice('Your last change could not be saved to the portal, so other devices will not see it. Check the connection and try again.');
+                        return false;
+                    }
+                }
+
+                if (!persistenceAvailable) return false;
                 try {
-                    await idbRequest(META_STORE, 'readwrite', store => store.put(brands, BRANDS_KEY));
+                    await idbRequest(META_STORE, 'readwrite', store => store.put(next, BRANDS_KEY));
+                    return true;
                 } catch (err) {
                     console.warn('Could not save page changes.', err);
                     markPersistenceUnavailable();
+                    return false;
                 }
             }
 
@@ -393,6 +468,7 @@
             }
 
             async function resolvePageUrl(page) {
+                if (page.fileId) return SERVER_FILE_URL + '/' + encodeURIComponent(page.fileId);
                 if (page.path) return page.path;
                 if (pageUrls.has(page.id)) return pageUrls.get(page.id);
                 const file = await getStoredFile(page.id);
@@ -562,7 +638,7 @@
                 if (!url) {
                     const missing = document.createElement('p');
                     missing.className = 'missing-file';
-                    missing.textContent = 'This file could not be found in this browser. Add it again to restore the page.';
+                    missing.textContent = 'This file could not be loaded. Add it again to restore the page.';
                     content.appendChild(missing);
                     return group;
                 }
@@ -629,12 +705,28 @@
                 if (!brand) return;
 
                 const skipped = [];
+                const failed = [];
                 for (const file of files) {
                     if (!isSupportedFile(file)) {
                         skipped.push(file.name);
                         continue;
                     }
                     const id = createId();
+                    if (serverAvailable) {
+                        try {
+                            const uploaded = await uploadFile(file);
+                            brand.pages.push({
+                                id: id,
+                                name: file.name,
+                                kind: uploaded && uploaded.kind === 'pdf' ? 'pdf' : (isPdfFile(file) ? 'pdf' : 'image'),
+                                fileId: uploaded.fileId
+                            });
+                        } catch (err) {
+                            console.warn('Could not upload ' + file.name + '.', err);
+                            failed.push(file.name);
+                        }
+                        continue;
+                    }
                     await storeFile(id, file);
                     brand.pages.push({
                         id: id,
@@ -647,6 +739,8 @@
                 if (skipped.length) {
                     console.warn('Skipped unsupported files:', skipped);
                     showNotice('These files were skipped because they are not PNG, JPEG, or PDF: ' + skipped.join(', '));
+                } else if (failed.length) {
+                    showNotice('These files could not be uploaded: ' + failed.join(', '));
                 }
                 await render();
             }
@@ -668,6 +762,25 @@
                 const page = brand && brand.pages.find(item => item.id === target.pageId);
                 if (!brand || !page) return;
 
+                if (serverAvailable) {
+                    let uploaded;
+                    try {
+                        uploaded = await uploadFile(file);
+                    } catch (err) {
+                        console.warn('Could not upload the replacement file.', err);
+                        showNotice('That file could not be uploaded, so the page was not replaced.');
+                        return;
+                    }
+                    await deleteServerFile(page.fileId);
+                    page.fileId = uploaded.fileId;
+                    page.name = file.name;
+                    page.kind = uploaded.kind === 'pdf' ? 'pdf' : (isPdfFile(file) ? 'pdf' : 'image');
+                    delete page.path;
+                    await persistBrands();
+                    await render();
+                    return;
+                }
+
                 releasePageUrl(page.id);
                 await deleteStoredFile(page.id);
                 await storeFile(page.id, file);
@@ -686,7 +799,8 @@
 
                 brand.pages = brand.pages.filter(item => item.id !== page.id);
                 releasePageUrl(page.id);
-                if (!page.path) await deleteStoredFile(page.id);
+                if (page.fileId) await deleteServerFile(page.fileId);
+                else if (!page.path) await deleteStoredFile(page.id);
 
                 await persistBrands();
                 await render();
@@ -703,6 +817,14 @@
 
             async function resetToDefaults() {
                 if (!window.confirm('Restore the original brands and pages? Pages you added or replaced will be removed.')) return;
+
+                if (serverAvailable) {
+                    const fileIds = [];
+                    brands.forEach(brand => brand.pages.forEach(page => {
+                        if (page.fileId) fileIds.push(page.fileId);
+                    }));
+                    for (const fileId of fileIds) await deleteServerFile(fileId);
+                }
 
                 await clearStoredData();
                 brands = createDefaultBrands();
